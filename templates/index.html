@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Analizador de Numeros</title>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .caja {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 580px;
+            margin: 0 auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+            height: 90px;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .ayuda {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .error {
+            background-color: #ffe0e0;
+            color: #c0392b;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #3498db;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .resultados {
+            margin-top: 30px;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 25px;
+        }
+
+        .resultados h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .fila4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .cajita {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .cajita .etiqueta {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #888;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .cajita .valor {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .azul    .valor { color: #3498db; }
+        .verde   .valor { color: #27ae60; }
+        .naranja .valor { color: #e67e22; }
+        .rojo    .valor { color: #e74c3c; }
+
+        .tarjeta {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+        }
+
+        .tarjeta h3 {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .codigo {
+            font-size: 11px;
+            color: #aaa;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 10px;
+        }
+
+        .pastillas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .pastilla {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .p-azul    { background: #d6eaf8; color: #2471a3; }
+        .p-verde   { background: #d5f5e3; color: #1e8449; }
+        .p-rojo    { background: #fadbd8; color: #c0392b; }
+        .p-naranja { background: #fdebd0; color: #d35400; }
+        .p-morado  { background: #e8daef; color: #7d3c98; }
+
+        .vacio {
+            color: #bbb;
+            font-style: italic;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="caja">
+
+    <h1>🔢 Analizador de Numeros</h1>
+    <p class="subtitulo">Escribe numeros y el sistema los analiza</p>
+
+    {% if error %}
+        <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <label for="numeros">Escribe tus numeros:</label>
+        <textarea
+            name="numeros"
+            id="numeros"
+            placeholder="Ejemplo: 5 10 3 8 2 15"
+            autofocus
+        ></textarea>
+        <span class="ayuda">Separa cada numero con un espacio</span>
+        <button type="submit">▶ Analizar</button>
+    </form>
+
+    {% if numeros %}
+    <div class="resultados">
+
+        <h2>📊 Resultados</h2>
+
+        <div class="tarjeta">
+            <h3>Numeros ingresados</h3>
+            <div class="pastillas">
+                {% for n in numeros %}
+                    <span class="pastilla p-azul">{{ n }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="fila4">
+            <div class="cajita azul">
+                <div class="etiqueta">Suma total</div>
+                <div class="valor">{{ suma }}</div>
+            </div>
+            <div class="cajita verde">
+                <div class="etiqueta">Promedio</div>
+                <div class="valor">{{ promedio }}</div>
+            </div>
+            <div class="cajita naranja">
+                <div class="etiqueta">Mayor</div>
+                <div class="valor">{{ mayor }}</div>
+            </div>
+            <div class="cajita rojo">
+                <div class="etiqueta">Menor</div>
+                <div class="valor">{{ menor }}</div>
+            </div>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Numeros Pares</h3>
+            <div class="codigo">filter(lambda x: x % 2 == 0, numeros)</div>
+            <div class="pastillas">
+                {% if pares %}
+                    {% for n in pares %}
+                        <span class="pastilla p-verde">{{ n }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="vacio">No hay numeros pares</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Numeros Impares</h3>
+            <div class="codigo">filter(lambda x: x % 2 != 0, numeros)</div>
+            <div class="pastillas">
+                {% if impares %}
+                    {% for n in impares %}
+                        <span class="pastilla p-rojo">{{ n }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="vacio">No hay numeros impares</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Numeros al Cuadrado</h3>
+            <div class="codigo">map(lambda x: x ** 2, numeros)</div>
+            <div class="pastillas">
+                {% for n in cuadrados %}
+                    <span class="pastilla p-naranja">{{ n }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Numeros Mayores a 10 — Orden Superior</h3>
+            <div class="codigo">filter(lambda x: x > 10, numeros)</div>
+            <div class="pastillas">
+                {% if mayores_10 %}
+                    {% for n in mayores_10 %}
+                        <span class="pastilla p-morado">{{ n }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="vacio">Ningun numero es mayor a 10</span>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
